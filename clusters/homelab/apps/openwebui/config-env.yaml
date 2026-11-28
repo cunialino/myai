@@ -26,31 +26,7 @@ data:
 
   COMFYUI_WORKFLOW: |
     {
-      "1": {
-        "inputs": {
-          "unet_name": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-          "weight_dtype": "default"
-        },
-        "class_type": "UNETLoader",
-        "_meta": {
-          "title": "Load Diffusion Model"
-        }
-      },
-      "2": {
-        "inputs": {
-          "lora_name": "qwen_21_lr.safetensors",
-          "strength_model": 0.8,
-          "model": [
-            "1",
-            0
-          ]
-        },
-        "class_type": "LoraLoaderModelOnly",
-        "_meta": {
-          "title": "lr"
-        }
-      },
-      "4": {
+      "3": {
         "inputs": {
           "clip_name": "qwen3vl_8b_int8_convrot.safetensors",
           "type": "qwen_image",
@@ -58,38 +34,34 @@ data:
         },
         "class_type": "CLIPLoader",
         "_meta": {
-          "title": "Text Encoder"
+          "title": "Qwen3-VL 8B · INT8"
         }
       },
-      "5": {
+      "4": {
         "inputs": {
           "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
         },
         "class_type": "VAELoader",
         "_meta": {
-          "title": "Load VAE"
+          "title": "Qwen Image 2.1 VAE · BF16"
         }
       },
-      "6": {
+      "5": {
         "inputs": {
-          "prompt": "Cinematic landscape photograph of a vast mountain valley at golden hour.\nSubject: towering snow-capped peaks behind layered blue atmospheric haze, glacial snowmelt feeding a winding crystal-clear river that snakes through terraced green meadows dotted with wildflowers.\nForeground: dense layered forest of pines, firs and autumn-coloured deciduous trees on the rolling hillsides, thin mist drifting between the trunks, a weathered wooden fence post and a moss-covered boulder for scale.\nFraming: wide-angle composition from a low camera position, tack-sharp foreground detail, the river as a leading line through the middle ground, ridge lines on the upper third, natural depth of field.\nPhoto Style: a crisp, high-resolution iPhone 15 Pro Max photo on the 48MP main sensor, hyper-realistic film grain, precise edge definition, immaculate uncompressed digital clarity.\nLighting: bright airy daylight raking across the valley from one side, soft fill that lifts every shadow into a gentle haze, faint warmth catching the ridge lines and the mist for a weightless glow.\nSky: high cirrus streaks over a clear gradient blue, a bank of soft cumulus building around the highest summit.",
-          "negative_prompt": "extra legs, extra limbs, merged limbs, missing legs, malformed thighs, fused legs, extra arms",
+          "prompt": "A ceramic teapot on a wooden table by a window, soft morning light, shallow depth of field, muted warm tones, photorealistic",
+          "negative_prompt": "",
           "resolution": 1024,
           "clip": [
-            "4",
-            0
-          ],
-          "vae": [
-            "5",
+            "3",
             0
           ]
         },
         "class_type": "TextEncodeQwenImage21",
         "_meta": {
-          "title": "Text Encode Qwen Image 2.1"
+          "title": "Text2Image prompt"
         }
       },
-      "7": {
+      "9": {
         "inputs": {
           "width": 1024,
           "height": 1024,
@@ -97,179 +69,203 @@ data:
         },
         "class_type": "EmptyLatentImage",
         "_meta": {
-          "title": "Empty Latent Image"
+          "title": "Canvas · 1 image"
         }
       },
-      "8": {
+      "10": {
         "inputs": {
-          "add_noise": true,
-          "noise_seed": 7777,
-          "cfg": 3.0,
+          "unet_name": "qwen-image-2.1-tuned-int8-convrot.safetensors",
+          "weight_dtype": "default"
+        },
+        "class_type": "UNETLoader",
+        "_meta": {
+          "title": "Qwen-Image 2.1 · INT8"
+        }
+      },
+      "11": {
+        "inputs": {
+          "lora_name": "qwen-image-2.1-turbo-8step-fp32.safetensors",
+          "strength_model": 1,
           "model": [
-            "2",
-            0
-          ],
-          "positive": [
-            "6",
-            0
-          ],
-          "negative": [
-            "6",
-            1
-          ],
-          "sampler": [
-            "11",
-            0
-          ],
-          "sigmas": [
-            "12",
-            0
-          ],
-          "latent_image": [
-            "7",
+            "10",
             0
           ]
         },
-        "class_type": "SamplerCustom",
+        "class_type": "LoraLoaderModelOnly",
         "_meta": {
-          "title": "sampler"
+          "title": "Turbo LoRA · strength 1.0"
         }
       },
-      "9": {
+      "12": {
+        "inputs": {
+          "device": "auto",
+          "dtype": "default",
+          "model": [
+            "11",
+            0
+          ]
+        },
+        "class_type": "QwenImage21Cache",
+        "_meta": {
+          "title": "KV cache"
+        }
+      },
+      "13": {
+        "inputs": {
+          "max_shift": 0.6935483870967742,
+          "base_shift": 0.5,
+          "width": 1024,
+          "height": 1024,
+          "model": [
+            "12",
+            0
+          ]
+        },
+        "class_type": "ModelSamplingFlux",
+        "_meta": {
+          "title": "Dynamic FlowMatch shift"
+        }
+      },
+      "14": {
+        "inputs": {
+          "seed": 20261121,
+          "steps": 8,
+          "cfg": 1,
+          "sampler_name": "euler",
+          "scheduler": "simple",
+          "denoise": 1,
+          "model": [
+            "13",
+            0
+          ],
+          "positive": [
+            "5",
+            0
+          ],
+          "negative": [
+            "5",
+            1
+          ],
+          "latent_image": [
+            "9",
+            0
+          ]
+        },
+        "class_type": "KSampler",
+        "_meta": {
+          "title": "Euler · 8 steps · CFG 1"
+        }
+      },
+      "15": {
         "inputs": {
           "samples": [
-            "8",
+            "14",
             0
           ],
           "vae": [
-            "5",
+            "4",
             0
           ]
         },
         "class_type": "VAEDecode",
         "_meta": {
-          "title": "VAE Decode"
+          "title": "Decode"
         }
       },
-      "10": {
+      "16": {
         "inputs": {
           "filename_prefix": "Qwen2.1/t2i",
           "images": [
-            "9",
+            "15",
             0
           ]
         },
         "class_type": "SaveImage",
         "_meta": {
-          "title": "Save Image"
-        }
-      },
-      "11": {
-        "inputs": {
-          "sampler_name": "er_sde"
-        },
-        "class_type": "KSamplerSelect",
-        "_meta": {
-          "title": "sampler select"
-        }
-      },
-      "12": {
-        "inputs": {
-          "model": [
-            "2",
-            0
-          ],
-          "scheduler": "beta",
-          "steps": 8,
-          "denoise": 1.0
-        },
-        "class_type": "BasicScheduler",
-        "_meta": {
-          "title": "scheduler"
+          "title": "Result · PNG"
         }
       }
     }
-
   COMFYUI_WORKFLOW_NODES: |
     [
       {
         "type": "model",
         "node_ids": [
-          "1"
+          "10"
         ],
         "key": "unet_name"
       },
       {
         "type": "prompt",
         "node_ids": [
-          "6"
+          "5"
         ],
         "key": "prompt"
       },
       {
         "type": "width",
         "node_ids": [
-          "7"
+          "9"
         ],
         "key": "width"
       },
       {
         "type": "height",
         "node_ids": [
-          "7"
+          "9"
         ],
         "key": "height"
       },
       {
         "type": "n",
         "node_ids": [
-          "7"
+          "9"
         ],
         "key": "batch_size"
       },
       {
         "type": "steps",
         "node_ids": [
-          "12"
+          "14"
         ],
         "key": "steps"
       },
       {
         "type": "seed",
         "node_ids": [
-          "8"
+          "14"
         ],
-        "key": "noise_seed"
+        "key": "seed"
       }
     ]
-
   IMAGES_EDIT_COMFYUI_WORKFLOW: |
     {
       "1": {
         "inputs": {
-          "unet_name": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-          "weight_dtype": "default"
+          "image": "base.png"
         },
-        "class_type": "UNETLoader",
+        "class_type": "LoadImage",
         "_meta": {
-          "title": "Load Diffusion Model"
+          "title": "Reference image"
         }
       },
       "2": {
         "inputs": {
-          "lora_name": "qwen_21_lr.safetensors",
-          "strength_model": 0.8,
-          "model": [
+          "image": [
             "1",
             0
+          ],
+          "alpha": [
+            "1",
+            1
           ]
         },
-        "class_type": "LoraLoaderModelOnly",
+        "class_type": "JoinImageWithAlpha",
         "_meta": {
-          "title": "lr"
+          "title": "Join image alpha"
         }
       },
-      "4": {
+      "3": {
         "inputs": {
           "clip_name": "qwen3vl_8b_int8_convrot.safetensors",
           "type": "qwen_image",
@@ -277,179 +273,252 @@ data:
         },
         "class_type": "CLIPLoader",
         "_meta": {
-          "title": "Text Encoder"
+          "title": "Qwen3-VL 8B · INT8"
         }
       },
-      "5": {
+      "4": {
         "inputs": {
           "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
         },
         "class_type": "VAELoader",
         "_meta": {
-          "title": "Load VAE"
+          "title": "Qwen Image 2.1 VAE · BF16"
         }
       },
-      "6": {
+      "5": {
         "inputs": {
-          "prompt": "Re-photograph the landscape from <image1> at golden hour: keep its composition, camera position and geography, but move the sun low so it rakes across the ridge lines and throws long shadows across the valley floor.\nAdd thin mist pooling in the hollows and warm rim light on the treetops, wildflowers scattered through the foreground meadow, and a band of high cirrus clouds above the peaks.\nStyle: crisp high-resolution landscape photograph, hyper-realistic, natural colour, precise edge definition, subtle film grain.",
-          "negative_prompt": "low quality, blurry, watermark, text, signature, extra limbs, deformed hands, plastic skin, oversaturated, airbrushed",
+          "prompt": "Recolor the teapot to teal, keep everything else exactly the same, keep the same window light and camera angle",
+          "negative_prompt": "",
           "resolution": 1024,
           "clip": [
-            "4",
-            0
-          ],
-          "vae": [
-            "5",
+            "3",
             0
           ],
           "images.image_1": [
-            "15",
+            "2",
+            0
+          ],
+          "vae": [
+            "4",
             0
           ]
         },
         "class_type": "TextEncodeQwenImage21",
         "_meta": {
-          "title": "Text Encode Qwen Image 2.1"
+          "title": "Edit instruction · Qwen Image 2.1"
+        }
+      },
+      "6": {
+        "inputs": {
+          "image": [
+            "1",
+            0
+          ]
+        },
+        "class_type": "GetImageSize",
+        "_meta": {
+          "title": "Reference size"
         }
       },
       "7": {
         "inputs": {
-          "width": 1024,
-          "height": 1024,
-          "batch_size": 1
+          "expression": "max(256, 32 * round(sqrt(1048576 * min(4, max(0.25, a / b))) / 32))",
+          "values.a": [
+            "6",
+            0
+          ],
+          "values.b": [
+            "6",
+            1
+          ]
         },
-        "class_type": "EmptyLatentImage",
+        "class_type": "ComfyMathExpression",
         "_meta": {
-          "title": "Empty Latent Image"
+          "title": "Output width · ~1 MP, 32-aligned"
         }
       },
       "8": {
         "inputs": {
-          "add_noise": true,
-          "noise_seed": 7777,
-          "cfg": 3.0,
-          "model": [
-            "2",
-            0
-          ],
-          "positive": [
+          "expression": "max(256, 32 * round(sqrt(1048576 / min(4, max(0.25, a / b))) / 32))",
+          "values.a": [
             "6",
             0
           ],
-          "negative": [
+          "values.b": [
             "6",
             1
-          ],
-          "sampler": [
-            "11",
-            0
-          ],
-          "sigmas": [
-            "12",
-            0
-          ],
-          "latent_image": [
-            "7",
-            0
           ]
         },
-        "class_type": "SamplerCustom",
+        "class_type": "ComfyMathExpression",
         "_meta": {
-          "title": "sampler"
+          "title": "Output height · ~1 MP, 32-aligned"
         }
       },
       "9": {
         "inputs": {
-          "samples": [
+          "width": [
+            "7",
+            1
+          ],
+          "height": [
             "8",
+            1
+          ],
+          "batch_size": 1
+        },
+        "class_type": "EmptyLatentImage",
+        "_meta": {
+          "title": "Canvas · 1 image"
+        }
+      },
+      "10": {
+        "inputs": {
+          "unet_name": "qwen-image-2.1-tuned-int8-convrot.safetensors",
+          "weight_dtype": "default"
+        },
+        "class_type": "UNETLoader",
+        "_meta": {
+          "title": "Qwen-Image 2.1 · INT8"
+        }
+      },
+      "11": {
+        "inputs": {
+          "lora_name": "qwen-image-2.1-turbo-8step-fp32.safetensors",
+          "strength_model": 1,
+          "model": [
+            "10",
+            0
+          ]
+        },
+        "class_type": "LoraLoaderModelOnly",
+        "_meta": {
+          "title": "Turbo LoRA · strength 1.0"
+        }
+      },
+      "12": {
+        "inputs": {
+          "device": "auto",
+          "dtype": "default",
+          "model": [
+            "11",
+            0
+          ]
+        },
+        "class_type": "QwenImage21Cache",
+        "_meta": {
+          "title": "KV cache"
+        }
+      },
+      "13": {
+        "inputs": {
+          "max_shift": 0.6935483870967742,
+          "base_shift": 0.5,
+          "width": [
+            "7",
+            1
+          ],
+          "height": [
+            "8",
+            1
+          ],
+          "model": [
+            "12",
+            0
+          ]
+        },
+        "class_type": "ModelSamplingFlux",
+        "_meta": {
+          "title": "Dynamic FlowMatch shift"
+        }
+      },
+      "14": {
+        "inputs": {
+          "seed": 12345,
+          "steps": 8,
+          "cfg": 1,
+          "sampler_name": "euler",
+          "scheduler": "simple",
+          "denoise": 1,
+          "model": [
+            "13",
+            0
+          ],
+          "positive": [
+            "5",
+            0
+          ],
+          "negative": [
+            "5",
+            1
+          ],
+          "latent_image": [
+            "9",
+            0
+          ]
+        },
+        "class_type": "KSampler",
+        "_meta": {
+          "title": "Euler · 8 steps · CFG 1"
+        }
+      },
+      "15": {
+        "inputs": {
+          "samples": [
+            "14",
             0
           ],
           "vae": [
-            "5",
+            "4",
             0
           ]
         },
         "class_type": "VAEDecode",
         "_meta": {
-          "title": "VAE Decode"
+          "title": "Decode"
         }
       },
-      "10": {
+      "16": {
         "inputs": {
           "filename_prefix": "Qwen2.1/edit",
           "images": [
-            "9",
+            "15",
             0
           ]
         },
         "class_type": "SaveImage",
         "_meta": {
-          "title": "Save Image"
-        }
-      },
-      "15": {
-        "inputs": {
-          "image": "benchmark-avatar.png"
-        },
-        "class_type": "LoadImage",
-        "_meta": {
-          "title": "Load Image"
-        }
-      },
-      "11": {
-        "inputs": {
-          "sampler_name": "er_sde"
-        },
-        "class_type": "KSamplerSelect",
-        "_meta": {
-          "title": "sampler select"
-        }
-      },
-      "12": {
-        "inputs": {
-          "model": [
-            "2",
-            0
-          ],
-          "scheduler": "beta",
-          "steps": 8,
-          "denoise": 1.0
-        },
-        "class_type": "BasicScheduler",
-        "_meta": {
-          "title": "scheduler"
+          "title": "Result · PNG"
         }
       }
     }
-
   IMAGES_EDIT_COMFYUI_WORKFLOW_NODES: |
     [
       {
         "type": "model",
         "node_ids": [
-          "1"
+          "10"
         ],
         "key": "unet_name"
       },
       {
         "type": "prompt",
         "node_ids": [
-          "6"
+          "5"
         ],
         "key": "prompt"
       },
       {
         "type": "image",
         "node_ids": [
-          "15"
+          "1"
         ],
         "key": "image"
       },
       {
         "type": "seed",
         "node_ids": [
-          "8"
+          "14"
         ],
-        "key": "noise_seed"
+        "key": "seed"
       }
     ]
