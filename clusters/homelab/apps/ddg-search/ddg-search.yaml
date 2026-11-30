@@ -28,6 +28,8 @@ spec:
             - "--host"
             - "0.0.0.0"
             - "--disable-dns-rebinding-protection"
+            - "--search-backend"
+            - "curl"
           ports:
             - containerPort: 8000
           env:
