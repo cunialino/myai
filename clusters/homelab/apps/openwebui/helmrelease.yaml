@@ -84,6 +84,30 @@ spec:
             name: openwebui-env
             key: TOOL_SERVER_CONNECTIONS
     
+      - name: AUDIO_STT_ENGINE
+        value: openai
+      - name: AUDIO_STT_MODEL
+        value: qwen3-asr
+      - name: AUDIO_STT_OPENAI_API_BASE_URL
+        value: http://192.168.0.6:11434/v1
+      - name: AUDIO_STT_OPENAI_API_KEY
+        value: no-key
+      - name: AUDIO_STT_OPENAI_API_REQUEST_FORMAT
+        value: multipart
+
+      - name: AUDIO_TTS_ENGINE
+        value: openai
+      - name: AUDIO_TTS_MODEL
+        value: qwen3-tts
+      - name: AUDIO_TTS_VOICE
+        value: voice-clone
+      - name: AUDIO_TTS_OPENAI_API_BASE_URL
+        value: http://192.168.0.6:11434/v1
+      - name: AUDIO_TTS_OPENAI_API_KEY
+        value: no-key
+      - name: AUDIO_TTS_OPENAI_PARAMS
+        value: '{"response_format":"wav"}'
+
       - name: ENABLE_IMAGE_GENERATION
         value: "true"
       - name: IMAGE_GENERATION_ENGINE
