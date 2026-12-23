@@ -100,7 +100,7 @@ spec:
       - name: AUDIO_TTS_MODEL
         value: qwen3-tts
       - name: AUDIO_TTS_VOICE
-        value: voice-clone
+        value: narrator
       - name: AUDIO_TTS_OPENAI_API_BASE_URL
         value: http://192.168.0.6:11434/v1
       - name: AUDIO_TTS_OPENAI_API_KEY
