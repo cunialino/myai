@@ -1,0 +1,8 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# Internal MCP access only. The backend is gated by the searxng Flux
+# Kustomization in homelab; no LoadBalancer or public ingress is needed.
+resources:
+  - namespace.yaml
+  - deployment.yaml
+  - service.yaml

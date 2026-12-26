@@ -13,6 +13,9 @@ service. What this repo deploys:
 - **openwebui** — chat UI (official helm chart), pointing at the Strix Halo
   endpoints, backed by the CNPG `pg-cluster` for its database.
 - **ddg-search** — DuckDuckGo MCP search server.
+- **searxng-mcp** — search-only Streamable HTTP MCP server backed by the private
+  Tor-routed SearXNG service. It is ClusterIP-only; `ddg-search` remains registered
+  until the replacement passes an in-cluster search test.
 
 ## Layout
 
@@ -24,8 +27,8 @@ docs/            documentation site (Zola + Goyo theme, published via GitHub Pag
 flake.nix        llama.cpp Vulkan image + dev shell
 ```
 
-Namespaces: `graphiti`, `openwebui`, `ddg-search`. CNPG objects for Open WebUI
-live in `cnpg-system`.
+Namespaces: `graphiti`, `openwebui`, `ddg-search`, `searxng-mcp`. CNPG objects for
+Open WebUI live in `cnpg-system`.
 
 ## Building & pushing the llama image
 
